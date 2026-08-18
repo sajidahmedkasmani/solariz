@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SolarEase{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/solarease.css') }}">
+<link rel="icon" href="{{ url_for('static', filename='img/mark.svg') }}">
+</head>
+<body>
+<div class="shell">
+
+  <aside class="rail">
+    <a class="brand" href="{{ url_for('home') }}">
+      <img class="brand-mark" src="{{ url_for('static', filename='img/mark.svg') }}" alt="">
+      <span>
+        <span class="brand-name">SolarEase</span>
+        <span class="brand-sub">Modules 05 &amp; 11</span>
+      </span>
+    </a>
+
+    <nav class="nav-group">
+      <div class="nav-label">Module 05 — Sizing</div>
+      <a class="nav-link {{ 'is-active' if request.endpoint == 'calculator.index' }}"
+         href="{{ url_for('calculator.index') }}">
+        <span class="nav-num">5.1</span> Solar calculator
+      </a>
+      <a class="nav-link {{ 'is-active' if request.endpoint and request.endpoint.startswith('calculator.estimate') }}"
+         href="{{ url_for('calculator.estimate_list') }}">
+        <span class="nav-num">5.2</span> Saved estimates
+      </a>
+    </nav>
+
+    <nav class="nav-group">
+      <div class="nav-label">Module 11 — Agreements</div>
+      <a class="nav-link {{ 'is-active' if request.endpoint == 'contracts.index' }}"
+         href="{{ url_for('contracts.index') }}">
+        <span class="nav-num">11.1</span> Contract desk
+      </a>
+    </nav>
+
+    <div class="rail-foot">
+      SolarEase Energy (Pvt) Ltd<br>
+      <span class="mono">API v1 · Flask</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mb no-print">
+            {% for category, message in messages %}
+              <div class="note note-{{ 'ok' if category == 'ok' else 'error' }}">
+                <span>{{ message }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

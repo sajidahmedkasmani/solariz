@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}SolarEase — Modules 5 and 11{% endblock %}
+
+{% block content %}
+<div class="split" style="grid-template-columns: minmax(0,1fr) 44%;">
+  <div>
+    <div class="eyebrow">SolarEase platform</div>
+    <h1 style="font-size:2.4rem; max-width:16ch;">From an electricity bill to a signed agreement.</h1>
+    <p class="muted" style="max-width:56ch; margin-top:12px;">
+      Two modules of the SolarEase installation platform. The calculator turns a customer's
+      consumption into a sized system using published engineering formulas. The contract desk
+      turns an approved quotation into an agreement the customer can accept online, with a
+      tamper-evident record of what they signed.
+    </p>
+    <div class="btn-row mt">
+      <a class="btn btn-solar" href="{{ url_for('calculator.index') }}">Size a system</a>
+      <a class="btn btn-ghost" href="{{ url_for('contracts.index') }}">Open the contract desk</a>
+    </div>
+  </div>
+  <img src="{{ url_for('static', filename='img/rooftop.svg') }}" alt="Rooftop solar array"
+       style="width:100%; border-radius:14px;">
+</div>
+
+<div class="grid grid-2 mt" style="margin-top:28px;">
+  <div class="card">
+    <div class="eyebrow">Module 05</div>
+    <h2>Rule-based solar calculation</h2>
+    <p class="muted small">
+      No machine learning — every number is arithmetic the engineer can check by hand,
+      and the page shows its working line by line.
+    </p>
+    <hr class="divider">
+    <table>
+      <tbody>
+        <tr><td>Daily consumption</td><td class="mono right">Monthly units ÷ 30</td></tr>
+        <tr><td>Base capacity</td><td class="mono right">Daily kWh ÷ peak sun hours</td></tr>
+        <tr><td>Loss correction</td><td class="mono right">× 1.20</td></tr>
+        <tr><td>Panel count</td><td class="mono right">System watts ÷ panel watts</td></tr>
+        <tr><td>Battery bank</td><td class="mono right">Load × hours ÷ (DoD × efficiency)</td></tr>
+      </tbody>
+    </table>
+    <div class="btn-row mt"><a class="btn btn-sm btn-primary" href="{{ url_for('calculator.index') }}">Open calculator</a></div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">Module 11</div>
+    <h2>Contract and approval system</h2>
+    <p class="muted small">
+      An approved quotation becomes a versioned agreement with a payment schedule,
+      warranty table and eleven clauses. Acceptance is hashed, stamped and auditable.
+    </p>
+    <hr class="divider">
+    <div class="lifecycle">
+      {% for s in ['Draft','Sent','Viewed','Signed'] %}
+        <div class="lc-step {{ 'done' if loop.index < 4 }}">
+          <span class="lc-dot"></span><div class="lc-label">{{ s }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    <table>
+      <tbody>
+        <tr><td>Evidence captured</td><td class="mono right">Name · CNIC · IP · timestamp</td></tr>
+        <tr><td>Integrity</td><td class="mono right">SHA-256 of the document</td></tr>
+        <tr><td>Audit trail</td><td class="mono right">Append-only events</td></tr>
+        <tr><td>Output</td><td class="mono right">PDF via ReportLab</td></tr>
+      </tbody>
+    </table>
+    <div class="btn-row mt"><a class="btn btn-sm btn-primary" href="{{ url_for('contracts.index') }}">Open contract desk</a></div>
+  </div>
+</div>
+
+<div class="card mt">
+  <div class="card-head">
+    <div><h2>REST API</h2><p>Both modules expose JSON endpoints for the mobile app and the rest of the platform.</p></div>
+  </div>
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">GET</td><td class="mono">/api/v1/calculator/reference</td><td>Cities, appliances, panels, system types</td></tr>
+      <tr><td class="mono">POST</td><td class="mono">/api/v1/calculator/estimate</td><td>Run the sizing pipeline</td></tr>
+      <tr><td class="mono">POST</td><td class="mono">/api/v1/calculator/estimates</td><td>Save a run as a lead</td></tr>
+      <tr><td class="mono">POST</td><td class="mono">/api/v1/contracts</td><td>Raise an agreement from a quotation</td></tr>
+      <tr><td class="mono">POST</td><td class="mono">/api/v1/contracts/{no}/sign</td><td>Record digital acceptance</td></tr>
+      <tr><td class="mono">GET</td><td class="mono">/api/v1/contracts/{no}/pdf</td><td>Download the agreement</td></tr>
+      <tr><td class="mono">GET</td><td class="mono">/api/v1/contracts/{no}/verify</td><td>Re-hash and confirm nothing changed</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

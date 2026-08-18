@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% block title %}{{ c.contract_no }} — SolarEase{% endblock %}
+
+{% set stages = [('DRAFT','Draft'), ('SENT','Sent'), ('VIEWED','Viewed'), ('SIGNED','Signed')] %}
+{% set order = {'DRAFT':0, 'SENT':1, 'VIEWED':2, 'SIGNED':3} %}
+{% set position = order.get(c.status, 1) %}
+
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Module 11 · Installation agreement</div>
+  <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+    <h1 style="font-family:var(--font-mono); font-size:1.6rem;">{{ c.contract_no }}</h1>
+    <span class="badge badge-{{ c.status | lower }}">{{ c.status.replace('_',' ') }}</span>
+    {% if c.version > 1 %}<span class="badge badge-draft">Version {{ c.version }}</span>{% endif %}
+  </div>
+  <p>{{ c.system_capacity_kw }} kW {{ c.system_type.replace('_','-') }} system for
+     {{ c.customer.full_name }} · raised from quotation
+     <span class="mono">{{ c.quotation.quotation_no }}</span>.</p>
+</div>
+
+<div class="lifecycle">
+  {% for key, label in stages %}
+    <div class="lc-step
+      {%- if c.status in ['DECLINED','CANCELLED','EXPIRED'] and loop.index0 == position %} failed
+      {%- elif loop.index0 < position %} done
+      {%- elif loop.index0 == position %} active{% endif %}">
+      <span class="lc-dot"></span>
+      <div class="lc-label">{{ label }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="split">
+  <!-- ==================== THE AGREEMENT ==================== -->
+  <div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="eyebrow">{{ company.name }} · {{ company.ntn }}</div>
+          <h2>Solar installation agreement</h2>
+          <p>{{ company.address }}</p>
+        </div>
+        <div class="right small muted">
+          Valid until <strong class="mono">{{ c.expiry_date }}</strong><br>
+          Timeline <strong class="mono">{{ c.installation_days }} working days</strong>
+        </div>
+      </div>
+
+      <table>
+        <tbody>
+          <tr><td style="width:34%">Customer</td><td>{{ c.customer.full_name }}</td></tr>
+          <tr><td>Installation address</td><td>{{ c.customer.address }}, {{ c.customer.city }}</td></tr>
+          <tr><td>Contact</td><td class="mono">{{ c.customer.phone }} · {{ c.customer.email }}</td></tr>
+          <tr><td>System</td><td>{{ c.system_capacity_kw }} kW {{ c.system_type.replace('_','-') }}</td></tr>
+          <tr><td>Expected start</td><td class="mono">{{ c.start_date }}</td></tr>
+          <tr><td><strong>Contract value</strong></td>
+              <td><strong class="mono">PKR {{ c.contract_value | pkr }}</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><h2>Scope of work</h2></div></div>
+      <ul style="margin:0; padding-left:18px;">
+        {% for line in c.scope %}<li style="margin-bottom:5px;">{{ line }}</li>{% endfor %}
+      </ul>
+    </div>
+
+    {% if c.equipment %}
+    <div class="card">
+      <div class="card-head"><div><h2>Equipment supplied</h2></div></div>
+      <table>
+        <thead><tr><th>Item</th><th>Specification</th><th class="right">Qty</th></tr></thead>
+        <tbody>
+          {% for i in c.equipment %}
+          <tr><td>{{ i.item }}</td><td class="muted small">{{ i.spec }}</td>
+              <td class="num">{{ i.qty }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-head"><div><h2>Payment schedule</h2>
+        <p>Each milestone unlocks the next stage of work.</p></div></div>
+      <table>
+        <thead><tr><th>#</th><th>Milestone</th><th>Trigger</th>
+          <th class="right">Share</th><th class="right">Amount</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for m in c.schedule %}
+          <tr>
+            <td class="mono">{{ m.milestone }}</td>
+            <td><strong>{{ m.label }}</strong></td>
+            <td class="muted small">{{ m.trigger }}</td>
+            <td class="num">{{ m.percentage }}%</td>
+            <td class="num">{{ m.amount | pkr }}</td>
+            <td><span class="badge {{ 'badge-sent' if m.status == 'DUE' else 'badge-draft' }}">{{ m.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><h2>Warranty</h2></div></div>
+      <table>
+        <thead><tr><th>Component</th><th>Term</th><th>Covered by</th></tr></thead>
+        <tbody>
+          {% for w in c.warranty %}
+          <tr><td>{{ w.component }}</td><td>{{ w.term }}</td><td class="muted">{{ w.covered_by }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><h2>Terms and conditions</h2>
+        <p>Read these before you sign. They are what your acceptance commits to.</p></div></div>
+      {% for cl in c.clauses %}
+      <div class="clause">
+        <div class="clause-no">{{ '%02d' % cl.no }}</div>
+        <div><h4>{{ cl.title }}</h4><p>{{ cl.body }}</p></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- ==================== ACTION PANEL ==================== -->
+  <div>
+    {% if c.status == 'SIGNED' %}
+      <div class="receipt mb">
+        <div class="receipt-title">
+          <img src="{{ url_for('static', filename='img/signed-seal.svg') }}" alt="" width="22" height="22">
+          Acceptance record
+        </div>
+        <div class="receipt-row"><span>Signed by</span><span>{{ c.signatory_name }}</span></div>
+        <div class="receipt-row"><span>CNIC</span><span>{{ c.signatory_cnic or '—' }}</span></div>
+        <div class="receipt-row"><span>Timestamp</span><span>{{ c.signed_at.strftime('%d %b %Y %H:%M') }} UTC</span></div>
+        <div class="receipt-row"><span>IP address</span><span>{{ c.signatory_ip or '—' }}</span></div>
+        <div class="receipt-row"><span>Cooling-off ends</span><span>{{ c.cooling_off_ends }}</span></div>
+        <div style="margin-top:12px;">
+          <div style="color:#7E93B4; margin-bottom:4px;">Verification code</div>
+          <div class="receipt-code">{{ c.verification_code }}</div>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="color:#7E93B4; margin-bottom:4px;">Document hash · SHA-256</div>
+          <div class="receipt-hash">{{ c.document_hash }}</div>
+        </div>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,.12);">
+          {% if verification and verification.verified %}
+            <span style="color:#4FD9C2;">✓ Document matches the hash recorded at signing.</span>
+          {% else %}
+            <span style="color:#FF8A9B;">⚠ {{ verification.reason if verification else 'Not verified' }}</span>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if c.is_expired %}
+      <div class="note note-warning">
+        <span>This agreement expired on {{ c.expiry_date }}. Ask your sales representative to reissue it.</span>
+      </div>
+    {% endif %}
+
+    {% if c.decline_reason %}
+      <div class="note note-error"><span><strong>Declined:</strong> {{ c.decline_reason }}</span></div>
+    {% endif %}
+    {% if c.change_request %}
+      <div class="note note-info"><span><strong>Changes requested:</strong> {{ c.change_request }}</span></div>
+    {% endif %}
+
+    <!-- Staff actions -->
+    {% if c.status == 'DRAFT' %}
+      <div class="card no-print">
+        <div class="card-head"><div><h3>Sales action</h3>
+          <p>Send it to {{ c.customer.full_name }} for signature.</p></div></div>
+        <form method="post" action="{{ url_for('contracts.send', contract_no=c.contract_no) }}">
+          <button class="btn btn-primary btn-block" type="submit">Send for signature</button>
+        </form>
+      </div>
+    {% endif %}
+
+    {% if c.status in ['CHANGES_REQUESTED','DECLINED','EXPIRED'] %}
+      <div class="card no-print">
+        <div class="card-head"><div><h3>Sales action</h3>
+          <p>Amend the terms and issue a new version.</p></div></div>
+        <form method="post" action="{{ url_for('contracts.reissue', contract_no=c.contract_no) }}">
+          <button class="btn btn-primary btn-block" type="submit">Reissue as version {{ c.version + 1 }}</button>
+        </form>
+      </div>
+    {% endif %}
+
+    <!-- Customer signing -->
+    {% if c.is_signable %}
+      <div class="card no-print" style="border-color:var(--amber); border-width:1.5px;">
+        <div class="card-head"><div><h3>Accept this agreement</h3>
+          <p>Typing your name here has the same effect as signing on paper.</p></div></div>
+        <form method="post" action="{{ url_for('contracts.sign', contract_no=c.contract_no) }}">
+          <div class="field">
+            <label for="signatory_name">Full name as on your CNIC</label>
+            <input type="text" id="signatory_name" name="signatory_name"
+                   placeholder="{{ c.customer.full_name }}" required>
+            <div class="hint">Must match {{ c.customer.full_name }}.</div>
+          </div>
+          <div class="field">
+            <label for="cnic">CNIC number</label>
+            <input type="text" id="cnic" name="cnic" placeholder="42101-1234567-8">
+          </div>
+          <label class="checkline mb">
+            <input type="checkbox" name="agreed" required>
+            <span>I have read all {{ c.clauses | length }} clauses and accept the scope, the
+              payment schedule and the warranty terms above.</span>
+          </label>
+          <button class="btn btn-solar btn-block" type="submit">Sign agreement</button>
+        </form>
+        <hr class="divider">
+        <details>
+          <summary class="small muted" style="cursor:pointer;">Not ready to sign?</summary>
+          <form method="post" action="{{ url_for('contracts.request_changes', contract_no=c.contract_no) }}" class="mt">
+            <div class="field">
+              <label for="message">What needs to change?</label>
+              <textarea id="message" name="message" placeholder="The timeline needs to move to after Eid."></textarea>
+            </div>
+            <button class="btn btn-ghost btn-block btn-sm" type="submit">Request changes</button>
+          </form>
+          <form method="post" action="{{ url_for('contracts.decline', contract_no=c.contract_no) }}" class="mt">
+            <div class="field">
+              <label for="reason">Reason for declining</label>
+              <textarea id="reason" name="reason" placeholder="Going with a different supplier."></textarea>
+            </div>
+            <button class="btn btn-danger btn-block btn-sm" type="submit">Decline agreement</button>
+          </form>
+        </details>
+      </div>
+    {% endif %}
+
+    <div class="card no-print">
+      <div class="card-head"><div><h3>Documents</h3></div></div>
+      <div class="btn-row">
+        <a class="btn btn-ghost btn-sm"
+           href="{{ url_for('contracts_api.contract_pdf', contract_no=c.contract_no) }}">Download PDF</a>
+        <button class="btn btn-ghost btn-sm" onclick="window.print()">Print</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><h3>Audit trail</h3>
+        <p>Append-only. Nothing here can be edited.</p></div></div>
+      <table>
+        <tbody>
+          {% for e in c.events | reverse %}
+          <tr>
+            <td style="width:34%">
+              <span class="badge badge-{{ e.event | lower }}">{{ e.event.replace('_',' ') }}</span><br>
+              <span class="muted small mono">{{ e.created_at.strftime('%d %b %H:%M') }}</span>
+            </td>
+            <td>
+              {{ e.detail }}<br>
+              <span class="muted small">{{ e.actor }}{% if e.ip_address %} · {{ e.ip_address }}{% endif %}</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="btn-row mt no-print">
+  <a class="btn btn-ghost" href="{{ url_for('contracts.index') }}">Back to contract desk</a>
+</div>
+{% endblock %}

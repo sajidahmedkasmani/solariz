@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Rooftop solar array at midday">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0C1628"/><stop offset="1" stop-color="#24375F"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#FFC94A" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#F2A104" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panelface" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2C4A80"/><stop offset="1" stop-color="#16264A"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="360" rx="14" fill="url(#sky)"/>
+  <circle cx="500" cy="86" r="130" fill="url(#glow)"/>
+  <circle cx="500" cy="86" r="34" fill="#FFC94A"/>
+  <g stroke="#FFC94A" stroke-width="2.4" stroke-linecap="round" opacity=".7">
+    <path d="M500 32v-14M500 154v14M446 86h-14M568 86h14M462 48l-10-10M538 124l10 10M538 48l10-10M462 124l-10 10"/>
+  </g>
+
+  <path d="M40 250 C 140 250, 180 120, 300 116 C 420 112, 470 246, 600 250"
+        fill="none" stroke="#00A98F" stroke-width="2.2" stroke-dasharray="5 6" opacity=".5"/>
+
+  <path d="M120 240 L320 156 L520 240 L520 330 L120 330 Z" fill="#101E38"/>
+  <path d="M120 240 L320 156 L520 240 Z" fill="#182B4E"/>
+  <rect x="196" y="268" width="52" height="62" rx="4" fill="#0C1628"/>
+  <rect x="290" y="268" width="70" height="46" rx="4" fill="#F2A104" opacity=".26"/>
+  <rect x="404" y="268" width="70" height="46" rx="4" fill="#F2A104" opacity=".16"/>
+
+  <g transform="translate(186 228) skewY(-22)">
+    <g fill="url(#panelface)" stroke="#4B6EA8" stroke-width="1">
+      <rect x="0" y="0" width="62" height="38" rx="3"/>
+      <rect x="68" y="0" width="62" height="38" rx="3"/>
+      <rect x="136" y="0" width="62" height="38" rx="3"/>
+      <rect x="0" y="44" width="62" height="38" rx="3"/>
+      <rect x="68" y="44" width="62" height="38" rx="3"/>
+      <rect x="136" y="44" width="62" height="38" rx="3"/>
+    </g>
+    <g stroke="#7FA0D6" stroke-width=".7" opacity=".45" fill="none">
+      <path d="M20 0v82M41 0v82M88 0v82M109 0v82M156 0v82M177 0v82M0 19h198M0 63h198"/>
+    </g>
+  </g>
+
+  <rect x="546" y="252" width="34" height="46" rx="5" fill="#0C1628" stroke="#4B6EA8"/>
+  <rect x="552" y="260" width="22" height="11" rx="2" fill="#00A98F" opacity=".85"/>
+  <path d="M520 276h26" stroke="#F2A104" stroke-width="2"/>
+  <rect x="90" y="330" width="500" height="5" rx="2.5" fill="#0A1226"/>
+</svg>

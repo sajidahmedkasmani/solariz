@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}{{ est.reference }} — SolarEase{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Module 05 · Saved estimate</div>
+  <h1>{{ est.reference }}</h1>
+  <p>{{ r.capacity.recommended_kw }} kW {{ r.system_type.label }} system for a
+     {{ est.property_type | lower }} property in {{ est.city }}, calculated on
+     {{ est.created_at.strftime('%d %B %Y') }}.</p>
+</div>
+
+<div class="stat-strip mb">
+  <div class="stat"><div class="stat-label">System size</div>
+    <div class="stat-value">{{ r.capacity.recommended_kw }} kW</div></div>
+  <div class="stat"><div class="stat-label">Panels</div>
+    <div class="stat-value">{{ r.array.panel_count }}</div></div>
+  <div class="stat"><div class="stat-label">Battery</div>
+    <div class="stat-value">{{ r.battery.installed_kwh or 0 }} kWh</div></div>
+  <div class="stat"><div class="stat-label">Estimated cost</div>
+    <div class="stat-value">{{ r.financials.estimated_cost | pkr }}</div></div>
+  <div class="stat"><div class="stat-label">Payback</div>
+    <div class="stat-value">{{ r.financials.payback_years or '—' }} yr</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Working</h2>
+      <p>Reproduced exactly as the customer saw it.</p></div></div>
+    <div class="workings">
+      {% for w in r.workings %}
+      <div class="working">
+        <div class="working-no">{{ '%02d' % loop.index }}</div>
+        <div>
+          <div class="working-step">{{ w.step }}</div>
+          <div class="working-formula">{{ w.formula }}</div>
+          <div class="working-sub">{{ w.substitution }}</div>
+        </div>
+        <div class="working-result">{{ w.result }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-head"><div><h2>Inputs</h2></div></div>
+      <table>
+        <tbody>
+          <tr><td>City</td><td class="num">{{ est.city }} ({{ r.location.peak_sun_hours }} h)</td></tr>
+          <tr><td>Property type</td><td class="num">{{ est.property_type }}</td></tr>
+          <tr><td>Monthly units</td><td class="num">{{ est.monthly_units }} kWh</td></tr>
+          <tr><td>Roof area</td><td class="num">{{ est.roof_area_sqft | pkr }} sq ft</td></tr>
+          <tr><td>Backup hours</td><td class="num">{{ est.backup_hours }}</td></tr>
+          <tr><td>Budget</td><td class="num">{{ (est.budget | pkr) if est.budget else '—' }}</td></tr>
+          <tr><td>Basis</td><td class="num">{{ r.basis }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div><h2>Advisory notes</h2></div></div>
+      {% for n in r.notes %}
+        <div class="note note-{{ n.level }}"><span>{{ n.text }}</span></div>
+      {% else %}
+        <p class="muted small">No flags raised on this estimate.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><div><h2>Closest packages</h2></div></div>
+  <table>
+    <thead><tr><th>Package</th><th>Contents</th><th>Fit</th><th class="right">Price</th></tr></thead>
+    <tbody>
+      {% for p in r.packages %}
+      <tr>
+        <td><strong>{{ p.name }}</strong></td>
+        <td class="muted small">{{ p.panels }} · {{ p.inverter }} · {{ p.battery }}</td>
+        <td><span class="badge {{ 'badge-signed' if p.fit == 'Best match' else 'badge-draft' }}">{{ p.fit }}</span></td>
+        <td class="num">{{ p.price | pkr }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="btn-row mt no-print">
+  <a class="btn btn-ghost" href="{{ url_for('calculator.estimate_list') }}">Back to estimates</a>
+  <a class="btn btn-ghost" href="{{ url_for('calculator.index') }}">Run a new calculation</a>
+</div>
+{% endblock %}

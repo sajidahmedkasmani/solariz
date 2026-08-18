@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Signed and verified seal">
+  <circle cx="60" cy="60" r="54" fill="none" stroke="#00A98F" stroke-width="2.5"/>
+  <circle cx="60" cy="60" r="46" fill="none" stroke="#00A98F" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>
+  <path d="M42 61l12 12 25-27" fill="none" stroke="#00A98F" stroke-width="6"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="arc" d="M60 22a38 38 0 0 1 0 76" fill="none"/>
+</svg>

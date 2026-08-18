@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Contract desk — SolarEase{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Module 11 · Contract and approval system</div>
+  <h1>Contract desk</h1>
+  <p>Approved quotations become installation agreements here. Nothing moves to the
+     installation module until an agreement is signed.</p>
+</div>
+
+<div class="stat-strip mb">
+  <div class="stat"><div class="stat-label">Awaiting signature</div>
+    <div class="stat-value">{{ (counts.get('SENT',0) + counts.get('VIEWED',0)) }}</div></div>
+  <div class="stat"><div class="stat-label">Signed</div>
+    <div class="stat-value">{{ counts.get('SIGNED', 0) }}</div></div>
+  <div class="stat"><div class="stat-label">Needs rework</div>
+    <div class="stat-value">{{ (counts.get('CHANGES_REQUESTED',0) + counts.get('DECLINED',0)) }}</div></div>
+  <div class="stat"><div class="stat-label">Signed value</div>
+    <div class="stat-value">{{ signed_value | pkr }}</div></div>
+</div>
+
+<div class="card mb no-print">
+  <div class="card-head">
+    <div><h2>Raise an agreement</h2>
+      <p>Pick an approved quotation. The scope, equipment and value are copied across.</p></div>
+  </div>
+  {% if approved_quotations %}
+  <form method="post" action="{{ url_for('contracts.create') }}"
+        style="display:grid; grid-template-columns:minmax(0,2fr) 140px 140px auto; gap:12px; align-items:end;">
+    <div class="field" style="margin:0;">
+      <label for="quotation_no">Approved quotation</label>
+      <select id="quotation_no" name="quotation_no">
+        {% for q in approved_quotations %}
+          <option value="{{ q.quotation_no }}">
+            {{ q.quotation_no }} — {{ q.customer.full_name }} — {{ q.system_capacity_kw }} kW —
+            PKR {{ q.final_amount | pkr }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field" style="margin:0;">
+      <label for="payment_plan">Payment plan</label>
+      <select id="payment_plan" name="payment_plan">
+        <option value="30-50-20">30 / 50 / 20</option>
+        <option value="40-40-20">40 / 40 / 20</option>
+        <option value="50-50">50 / 50</option>
+        <option value="100">Full advance</option>
+      </select>
+    </div>
+    <div class="field" style="margin:0;">
+      <label for="installation_days">Timeline (days)</label>
+      <input type="number" id="installation_days" name="installation_days" value="21" min="5" max="180">
+    </div>
+    <button class="btn btn-solar" type="submit">Draft agreement</button>
+  </form>
+  {% else %}
+    <p class="muted small">No approved quotations are waiting. Run <code class="mono">python seed.py</code>
+       to load demo data.</p>
+  {% endif %}
+</div>
+
+<div class="pill-tabs">
+  <a class="pill {{ 'is-active' if not active }}" href="{{ url_for('contracts.index') }}">All</a>
+  {% for s in ['DRAFT','SENT','VIEWED','SIGNED','CHANGES_REQUESTED','DECLINED','EXPIRED'] %}
+    <a class="pill {{ 'is-active' if active == s }}"
+       href="{{ url_for('contracts.index', status=s) }}">
+       {{ s.replace('_',' ') | title }} {% if counts.get(s) %}({{ counts[s] }}){% endif %}
+    </a>
+  {% endfor %}
+</div>
+
+{% if contracts %}
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Agreement</th><th>Customer</th><th>System</th>
+        <th class="right">Value</th><th>Status</th><th>Validity</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for c in contracts %}
+      <tr>
+        <td><a class="mono" href="{{ url_for('contracts.detail', contract_no=c.contract_no) }}">{{ c.contract_no }}</a>
+          {% if c.version > 1 %}<span class="muted small">v{{ c.version }}</span>{% endif %}</td>
+        <td>{{ c.customer.full_name }}<br><span class="muted small">{{ c.customer.city }}</span></td>
+        <td>{{ c.system_capacity_kw }} kW <span class="muted small">{{ c.system_type.replace('_','-') }}</span></td>
+        <td class="num">{{ c.contract_value | pkr }}</td>
+        <td><span class="badge badge-{{ c.status | lower }}">{{ c.status.replace('_',' ') }}</span></td>
+        <td class="small muted">
+          {% if c.status == 'SIGNED' %}Signed {{ c.signed_at.strftime('%d %b') }}
+          {% elif c.is_expired %}Expired
+          {% elif c.days_left is not none %}{{ c.days_left }} days left
+          {% else %}—{% endif %}
+        </td>
+        <td class="right no-print">
+          <a class="btn btn-sm btn-ghost" href="{{ url_for('contracts.detail', contract_no=c.contract_no) }}">Open</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty">
+  <h3>Nothing here yet</h3>
+  <p>Draft an agreement from an approved quotation above.</p>
+</div>
+{% endif %}
+{% endblock %}

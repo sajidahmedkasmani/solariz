@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Saved estimates — SolarEase{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Module 05 · 5.2</div>
+  <h1>Saved estimates</h1>
+  <p>Every calculator run that a customer chose to keep. Sales works this list as leads.</p>
+</div>
+
+{% if pager.items %}
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Reference</th><th>City</th><th>Type</th>
+        <th class="right">Size</th><th class="right">Panels</th>
+        <th class="right">Estimate</th><th class="right">Payback</th><th>Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in pager.items %}
+      <tr>
+        <td><a class="mono" href="{{ url_for('calculator.estimate_detail', reference=e.reference) }}">{{ e.reference }}</a></td>
+        <td>{{ e.city }}</td>
+        <td><span class="badge badge-draft">{{ e.system_type.replace('_','-') }}</span></td>
+        <td class="num">{{ e.recommended_kw }} kW</td>
+        <td class="num">{{ e.panel_count }}</td>
+        <td class="num">{{ e.estimated_cost | pkr }}</td>
+        <td class="num">{{ e.payback_years or '—' }}{{ ' yr' if e.payback_years }}</td>
+        <td class="small muted">{{ e.created_at.strftime('%d %b %Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if pager.pages > 1 %}
+<div class="pill-tabs mt">
+  {% for p in range(1, pager.pages + 1) %}
+    <a class="pill {{ 'is-active' if p == pager.page }}"
+       href="{{ url_for('calculator.estimate_list', page=p) }}">{{ p }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% else %}
+<div class="card empty">
+  <h3>No estimates saved yet</h3>
+  <p>Run the calculator and press <strong>Save this estimate as a lead</strong> to fill this list.</p>
+  <a class="btn btn-solar mt" href="{{ url_for('calculator.index') }}">Open the calculator</a>
+</div>
+{% endif %}
+{% endblock %}
