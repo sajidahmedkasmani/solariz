@@ -6,7 +6,9 @@ import json
 
 from app import create_app
 from app.extensions import db
+from datetime import datetime
 from app.models import Customer, Quotation
+from app.models import SolarSystemType
 
 app = create_app()
 
@@ -90,6 +92,45 @@ def run():
         print("Approved quotations ready for module 11:")
         for q in Quotation.query.filter_by(status="APPROVED").all():
             print(f"  {q.quotation_no}  {q.customer.full_name:<28} PKR {q.final_amount:>12,.0f}")
+
+    with app.app_context():
+
+        system_types = [
+            SolarSystemType(
+                name="On-Grid",
+                code="on_grid",
+                description="A solar system connected directly to the electricity grid.",
+                grid_connection=True,
+                battery_required=False,
+                backup_available=False,
+                status="ACTIVE"
+            ),
+
+            SolarSystemType(
+                name="Off-Grid",
+                code="off_grid",
+                description="A solar system that operates independently from the electricity grid.",
+                grid_connection=False,
+                battery_required=True,
+                backup_available=True,
+                status="ACTIVE"
+            ),
+
+            SolarSystemType(
+                name="Hybrid",
+                code="hybrid",
+                description="A solar system that combines solar, battery storage and grid connection.",
+                grid_connection=True,
+                battery_required=True,
+                backup_available=True,
+                status="ACTIVE"
+            )
+        ]
+
+        db.session.add_all(system_types)
+        db.session.commit()
+
+        print("Solar system types added successfully.")
 
 
 if __name__ == "__main__":
