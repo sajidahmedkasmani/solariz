@@ -19,11 +19,11 @@ def get_system_types():
         "data": [
             {
                 "id": item.id,
-                "name": item.name,
+                "name": item.display_name,
                 "code": item.code,
                 "description": item.description,
-                "grid_connection": item.grid_connection,
-                "battery_required": item.battery_required,
+                "grid_connected": item.grid_connected,
+                "requires_battery": item.requires_battery,
                 "backup_available": item.backup_available,
                 "status": item.status
             }

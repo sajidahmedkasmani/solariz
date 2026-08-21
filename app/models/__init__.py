@@ -10,7 +10,7 @@ import json
 import secrets
 
 from ..extensions import db
-from .blueprints.solar_system_types import solar_system_types_bp
+
 
 
 # --------------------------------------------------------------------------- #
@@ -291,25 +291,17 @@ class ContractEvent(db.Model):
 # --------------------------------------------------------------------------- #
 # Module 6
 # --------------------------------------------------------------------------- #
-
 class SolarSystemType(db.Model):
     __tablename__ = "solar_system_types"
 
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    code = db.Column(db.String(50), unique=True, nullable=False)
+
+    code = db.Column(db.String(8), nullable=False)
+    display_name = db.Column(db.String(80), nullable=False)
+
     description = db.Column(db.Text, nullable=True)
 
-    grid_connection = db.Column(db.Boolean, default=False)
-    battery_required = db.Column(db.Boolean, default=False)
-    backup_available = db.Column(db.Boolean, default=False)
+    requires_battery = db.Column(db.Boolean, nullable=False)
+    grid_connected = db.Column(db.Boolean, nullable=False)
 
-    status = db.Column(db.String(20), default="ACTIVE")
-
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(
-        db.DateTime,
-        default=datetime.utcnow,
-        onupdate=datetime.utcnow
-    )
-    
+    is_active = db.Column(db.Boolean, nullable=False)
