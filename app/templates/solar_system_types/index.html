@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Solar System Types — SolarEase{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+  <div class="eyebrow">Module 06 · Solar System Types</div>
+  <h1>Choose your solar system</h1>
+  <p>Compare On-Grid, Off-Grid and Hybrid systems before requesting installation.</p>
+</div>
+
+<div class="grid grid-3">
+
+  {% for system in system_types %}
+
+  <div class="card">
+
+    <div class="eyebrow">{{ system.code }}</div>
+
+    <h2>{{ system.display_name }}</h2>
+
+    <p class="muted">
+      {{ system.description }}
+    </p>
+
+    <hr class="divider">
+
+    <div class="feature">
+      <strong>Grid connected:</strong>
+      {{ "Yes" if system.grid_connected else "No" }}
+    </div>
+
+    <div class="feature">
+      <strong>Battery required:</strong>
+      {{ "Yes" if system.requires_battery else "No" }}
+    </div>
+
+    <div class="btn-row mt">
+      <a class="btn btn-solar btn-block"
+         href="{{ url_for('solar_system_types.detail', system_type_id=system.id) }}">
+        View details
+      </a>
+    </div>
+
+  </div>
+
+  {% endfor %}
+
+</div>
+
+{% endblock %}

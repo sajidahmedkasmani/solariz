@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ system.display_name }} — SolarEase{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+  <div class="eyebrow">{{ system.code }}</div>
+  <h1>{{ system.display_name }}</h1>
+</div>
+
+<div class="card">
+  <p>{{ system.description }}</p>
+
+  <hr class="divider">
+
+  <div class="feature">
+    <strong>Grid connected:</strong>
+    {{ "Yes" if system.grid_connected else "No" }}
+  </div>
+
+  <div class="feature">
+    <strong>Battery required:</strong>
+    {{ "Yes" if system.requires_battery else "No" }}
+  </div>
+</div>
+
+{% endblock %}

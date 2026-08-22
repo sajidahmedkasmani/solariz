@@ -37,3 +37,11 @@ def create_system_type(
     )
 
     return system_type
+
+def compare_system_types(system_type_ids):
+    system_types = SolarSystemType.query.filter(
+        SolarSystemType.id.in_(system_type_ids),
+        SolarSystemType.is_active == True
+    ).all()
+
+    return system_types
