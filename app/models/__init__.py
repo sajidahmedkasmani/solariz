@@ -10,7 +10,7 @@ import json
 import secrets
 
 from ..extensions import db
-from .blueprints.solar_system_types import solar_system_types_bp
+# from .blueprints.solar_system_types import solar_system_types_bp
 
 
 # --------------------------------------------------------------------------- #
@@ -312,4 +312,44 @@ class SolarSystemType(db.Model):
         default=datetime.utcnow,
         onupdate=datetime.utcnow
     )
-    
+
+# --------------------------------------------------------------------------- #
+# Module 4
+# --------------------------------------------------------------------------- #
+
+class SolarRequirement(db.Model):
+    __tablename__ = "solar_requirements"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    customer_id = db.Column(
+        db.Integer,
+        db.ForeignKey("customers.id"),
+        nullable=False
+    )
+
+    floors = db.Column(db.Integer)
+    roof_area_sqft = db.Column(db.Float)
+
+    monthly_units = db.Column(db.Float)
+    monthly_bill = db.Column(db.Float)
+    backup_hours = db.Column(db.Float)
+
+    installation_type = db.Column(db.String(40))
+    budget_range = db.Column(db.String(60))
+    preferred_date = db.Column(db.Date)
+    connection_type = db.Column(db.String(30))
+
+    ac = db.Column(db.Integer, default=0)
+    fans = db.Column(db.Integer, default=0)
+    lights = db.Column(db.Integer, default=0)
+    tv = db.Column(db.Integer, default=0)
+    refrigerator = db.Column(db.Integer, default=0)
+    water_pump = db.Column(db.Integer, default=0)
+    computer = db.Column(db.Integer, default=0)
+    washing_machine = db.Column(db.Integer, default=0)
+
+    customer = db.relationship(
+        "Customer",
+        backref=db.backref("solar_requirements", lazy=True)
+    )

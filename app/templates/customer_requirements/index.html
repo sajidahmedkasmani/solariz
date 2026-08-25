@@ -1,0 +1,118 @@
+
+{% extends "base.html" %}
+
+{% block title %}Solar Estimate — SolarEase{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Module 04 · Customer Requirements</div>
+  <h1>Tell us about your solar needs</h1>
+  <p>Enter your requirements and see a live solar estimate as you fill the form.</p>
+</div>
+
+<div class="split-wide">
+  <form id="customer-requirement-form" method="POST" class="card">
+    <div class="eyebrow">Your requirement</div>
+
+    <div class="card-head"><div><h2>Customer information</h2></div></div>
+    <div class="grid grid-2" style="gap:12px;">
+      <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" type="text" autocomplete="name" required></div>
+      <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+    </div>
+
+    <hr class="divider">
+    <div class="card-head"><div><h2>Property information</h2></div></div>
+    <div class="field">
+      <label for="address">Property address</label>
+      <textarea id="address" name="address" rows="2" required></textarea>
+    </div>
+    <div class="grid grid-2" style="gap:12px;">
+      <div class="field">
+        <label for="city">City</label>
+        <select id="city" name="city" required>
+          {% for c in cities %}<option value="{{ c }}" {{ 'selected' if c == 'Karachi' }}>{{ c }} — {{ peak_sun_hours[c] }} sun hours</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="property_type">Property type</label>
+        <select id="property_type" name="property_type" required>
+          {% for p in property_types %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label for="roof_area_sqft">Available roof area (sq ft)</label><input id="roof_area_sqft" name="roof_area_sqft" type="number" min="1" step="1" required></div>
+      <div class="field"><label for="floors">Number of floors</label><input id="floors" name="floors" type="number" min="1" step="1" required></div>
+    </div>
+
+    <hr class="divider">
+    <div class="card-head"><div><h2>Electricity & installation</h2></div></div>
+    <div class="grid grid-2" style="gap:12px;">
+      <div class="field"><label for="monthly_units">Monthly electricity units (kWh)</label><input id="monthly_units" name="monthly_units" type="number" min="0.1" step="0.1" required></div>
+      <div class="field"><label for="monthly_bill">Average monthly bill (PKR)</label><input id="monthly_bill" name="monthly_bill" type="number" min="0" step="100" required></div>
+      <div class="field"><label for="backup_hours">Required backup hours</label><input id="backup_hours" name="backup_hours" type="number" min="0" max="24" step="0.5" value="0" required></div>
+      <div class="field">
+        <label for="connection_type">Current electricity connection type</label>
+        <select id="connection_type" name="connection_type" required><option>Single Phase</option><option>Three Phase</option></select>
+      </div>
+      <div class="field">
+        <label for="installation_type">Installation type</label>
+        <select id="installation_type" name="installation_type" required><option>Rooftop</option><option>Ground-mounted</option><option>Carport</option></select>
+      </div>
+      <div class="field">
+        <label for="budget_range">Budget range</label>
+        <select id="budget_range" name="budget_range" required>
+          {% for label, amount in budget_ranges.items() %}<option value="{{ label }}">{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field"><label for="preferred_date">Preferred installation date</label><input id="preferred_date" name="preferred_date" type="date" required></div>
+    </div>
+
+    <hr class="divider">
+    <div class="card-head"><div><h2>Solar preference</h2><p>Used by the existing Module 5 sizing engine.</p></div></div>
+    <div class="field">
+      <label>System type</label>
+      <div class="seg">
+        {% for code, t in system_types.items() %}
+        <label class="seg-option">
+          <input type="radio" name="system_type" value="{{ code }}" {{ 'checked' if code == 'hybrid' }}>
+          <strong>{{ t.label }}</strong><span>{{ t.tagline }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    <input type="hidden" name="panel_code" value="JA-550M">
+
+    <hr class="divider">
+    <div class="eyebrow">Required appliances</div>
+    <p class="hint mb">Enter the quantity for each appliance. These values feed the live load and battery calculation.</p>
+    <div class="appliance-grid" id="customer-appliance-grid">
+      {% for code, a in appliances.items() %}
+      <label class="appliance">
+        <span class="appliance-name">{{ a.label }}<small>{{ a.watts }} W · {{ a.hours }} h/day</small></span>
+        <input type="number" min="0" step="1" value="0" name="{{ code }}" data-appliance="{{ code }}" aria-label="{{ a.label }} quantity">
+      </label>
+      {% endfor %}
+    </div>
+    <div class="note note-info mt" id="customer-load-readout" style="display:none;"></div>
+
+    <div id="customer-error" class="note note-error mt is-hidden"></div>
+
+    <div class="btn-row mt">
+      <button type="submit" class="btn btn-solar btn-block" id="customer-calc-btn">Calculate the Estimate</button>
+    </div>
+    <div class="hint mt">Your requirement is saved when you submit the completed estimate.</div>
+  </form>
+
+  <div>
+    <div id="customer-placeholder" class="card">
+      <img src="{{ url_for('static', filename='img/rooftop.svg') }}" alt="" style="width:100%; border-radius:10px;">
+      <div class="mt"><h2>Live estimate</h2><p class="muted small">Fill in your electricity and appliance details. Your estimate will appear here.</p></div>
+    </div>
+    <div id="customer-results" class="is-hidden"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/customer_requirements.js') }}"></script>
+{% endblock %}

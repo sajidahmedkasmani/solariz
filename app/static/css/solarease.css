@@ -151,7 +151,9 @@ a { color: var(--ink-3); }
 .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
 .grid-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
 .split { display: grid; grid-template-columns: minmax(0,1fr) 380px; gap: 20px; align-items: start; }
-.split-wide { display: grid; grid-template-columns: 320px minmax(0,1fr); gap: 20px; align-items: start; }
+.split-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+.split-wide > * { min-width: 0; }
+.grid-2 > .field { min-width: 0; }
 
 /* --- Forms --------------------------------------------------------------- */
 .field { margin-bottom: 14px; }
@@ -161,7 +163,7 @@ a { color: var(--ink-3); }
 }
 .hint { font-size: .72rem; color: var(--muted); margin-top: 4px; }
 
-input[type="text"], input[type="number"], input[type="email"], input[type="date"],
+input[type="text"], input[type="tel"], input[type="number"], input[type="email"], input[type="date"],
 select, textarea {
   width: 100%; padding: 9px 11px;
   border: 1px solid var(--line); border-radius: var(--r-sm);

@@ -23,6 +23,16 @@
     </a>
 
     <nav class="nav-group">
+      <div class="nav-label">Module 04 — Customer requirements</div>
+    
+      <a class="nav-link {{ 'is-active' if request.endpoint == 'customer_requirements.index' }}"
+        href="{{ url_for('customer_requirements.index') }}">
+        <span class="nav-num">4.1</span>
+        Solar requirement
+      </a>
+    </nav>
+
+    <nav class="nav-group">
       <div class="nav-label">Module 05 — Sizing</div>
       <a class="nav-link {{ 'is-active' if request.endpoint == 'calculator.index' }}"
          href="{{ url_for('calculator.index') }}">

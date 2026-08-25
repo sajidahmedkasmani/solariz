@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container">
+    <h1>Requirement Submitted Successfully</h1>
+
+    <p>
+        Thank you, {{ customer.full_name }}.
+        Your solar requirement has been saved successfully.
+    </p>
+
+    <p>
+        Requirement ID: <strong>{{ requirement.id }}</strong>
+    </p>
+
+    <a href="{{ url_for('customer_requirements.index') }}">
+        Submit Another Requirement
+    </a>
+</div>
+
+{% endblock %}

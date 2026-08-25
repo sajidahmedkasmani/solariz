@@ -12,12 +12,13 @@ from config import config_map
 from .extensions import db
 from .blueprints.solar_system_types import solar_system_types_bp
 from .blueprints.solar_system_types.api import solar_system_types_api
-
+from .blueprints.customer_requirements import customer_requirements_bp
 
 def create_app(config_name=None):
     app = Flask(__name__, instance_relative_config=False)
     app.config.from_object(config_map[config_name or os.environ.get("FLASK_ENV", "dev")])
     app.register_blueprint(solar_system_types_bp)
+    app.register_blueprint(customer_requirements_bp)
 
     db.init_app(app)
 
